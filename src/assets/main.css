@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sand: #F4EFEA;
+  --color-olive: #4A5D4E;
+  --color-terracotta: #8C4A32;
+  --color-ink: #2C2C2C;
+  --font-arabic: "Cairo", "Tajawal", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    direction: rtl;
+  }
+
+  body {
+    background-color: var(--color-sand);
+    color: var(--color-ink);
+    font-family: var(--font-arabic);
+  }
+}

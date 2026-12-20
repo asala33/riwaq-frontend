@@ -1,0 +1,301 @@
+<template>
+  <div dir="rtl" class="min-h-screen bg-sand py-8 px-4">
+    <div class="max-w-4xl mx-auto space-y-6">
+      <!-- شريط علوي للوحة -->
+      <div class="flex items-center justify-between bg-white p-4 rounded-2xl border border-olive/15 shadow-sm">
+        <div>
+          <h1 class="text-xl font-extrabold text-ink">لوحة إدارة أرشيف رِواق</h1>
+          <p class="text-xs text-ink/70">متصلة بباك-إند Laravel</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            v-if="token"
+            @click="logout"
+            class="px-3.5 py-2 rounded-xl bg-terracotta/10 text-terracotta text-xs font-bold hover:bg-terracotta/20"
+          >
+            تسجيل خروج
+          </button>
+          <button
+            @click="$emit('close')"
+            class="px-3.5 py-2 rounded-xl bg-olive text-white text-xs font-bold hover:bg-olive/90"
+          >
+            العودة للمتحف
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. شاشة تسجيل الدخول -->
+      <form
+        v-if="!token"
+        @submit.prevent="login"
+        class="max-w-md mx-auto bg-white p-6 rounded-2xl border border-olive/15 shadow-sm space-y-4"
+      >
+        <div class="text-center space-y-1">
+          <h2 class="text-lg font-extrabold text-ink">تسجيل دخول الأدمن</h2>
+          <p class="text-xs text-ink/70">أدخلي بيانات الحساب لإدارة المقتنيات</p>
+        </div>
+
+        <p v-if="error" class="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-bold">
+          {{ error }}
+        </p>
+
+        <div class="space-y-1">
+          <label class="text-xs font-bold text-ink">البريد الإلكتروني</label>
+          <input
+            v-model="email"
+            type="email"
+            required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-olive/20 text-sm focus:outline-none focus:border-olive"
+            placeholder="admin@riwaq-gaza.local"
+          />
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-bold text-ink">كلمة المرور</label>
+          <input
+            v-model="password"
+            type="password"
+            required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-olive/20 text-sm focus:outline-none focus:border-olive"
+            placeholder="••••••••"
+          />
+        </div>
+
+        <button
+          type="submit"
+          :disabled="loading"
+          class="w-full py-3 rounded-xl bg-olive text-white text-sm font-bold hover:bg-olive/90 disabled:opacity-60"
+        >
+          {{ loading ? 'جاري الدخول...' : 'دخول إلى لوحة التحكم' }}
+        </button>
+      </form>
+
+      <!-- 2. لوحة التحكم بعد تسجيل الدخول -->
+      <div v-else class="space-y-6">
+        <!-- نموذج إضافة مقتنى جديد -->
+        <form
+          @submit.prevent="createArtifact"
+          class="bg-white p-5 rounded-2xl border border-olive/15 shadow-sm space-y-4"
+        >
+          <h2 class="text-base font-extrabold text-ink">إضافة مقتنى / معلم جديد</h2>
+
+          <p v-if="message" class="p-2.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold">
+            {{ message }}
+          </p>
+          <p v-if="error" class="p-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-bold">
+            {{ error }}
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input
+              v-model="form.title"
+              type="text"
+              required
+              placeholder="اسم المعلم أو المقتنى"
+              class="px-3.5 py-2.5 rounded-xl border border-olive/20 text-sm"
+            />
+            <select
+              v-model="form.hall_id"
+              required
+              class="px-3.5 py-2.5 rounded-xl border border-olive/20 text-sm bg-white"
+            >
+              <option value="" disabled>اختاري القاعة</option>
+              <option v-for="h in halls" :key="h.id" :value="h.id">
+                {{ h.label }}
+              </option>
+            </select>
+            <input
+              v-model="form.period"
+              type="text"
+              placeholder="الحقبة (مثلاً: العصر المملوكي)"
+              class="px-3.5 py-2.5 rounded-xl border border-olive/20 text-sm"
+            />
+            <input
+              v-model="form.location"
+              type="text"
+              placeholder="الموقع (مثلاً: غزة - البلدة القديمة)"
+              class="px-3.5 py-2.5 rounded-xl border border-olive/20 text-sm"
+            />
+          </div>
+
+          <textarea
+            v-model="form.description"
+            rows="3"
+            placeholder="وصف مختصر للمقتنى..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-olive/20 text-sm"
+          />
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <input
+              type="file"
+              accept="image/*"
+              @change="onFileChange"
+              class="text-xs text-ink/70"
+            />
+            <button
+              type="submit"
+              :disabled="loading"
+              class="px-5 py-2.5 rounded-xl bg-terracotta text-white text-sm font-bold hover:bg-terracotta/90 disabled:opacity-60"
+            >
+              {{ loading ? 'جاري الحفظ...' : 'حفظ في قاعدة البيانات' }}
+            </button>
+          </div>
+        </form>
+
+        <!-- قائمة المقتنيات المخزّنة في Laravel -->
+        <div class="bg-white p-5 rounded-2xl border border-olive/15 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold text-ink">
+              المقتنيات في قاعدة البيانات ({{ artifacts.length }})
+            </h2>
+            <button @click="loadData" class="text-xs font-bold text-olive underline">تحديث</button>
+          </div>
+
+          <p v-if="artifacts.length === 0" class="text-xs text-ink/60 py-4 text-center">
+            لا توجد مقتنيات مضافة في قاعدة البيانات بعد. أضيفي أول مقتنى من النموذج أعلاه!
+          </p>
+
+          <div v-else class="divide-y divide-olive/10">
+            <div
+              v-for="item in artifacts"
+              :key="item.id"
+              class="py-3 flex items-center justify-between gap-3"
+            >
+              <div class="flex items-center gap-3">
+                <img
+                  v-if="item.image_path"
+                  :src="imageUrl(item.image_path)"
+                  class="w-12 h-12 rounded-xl object-cover bg-sand"
+                />
+                <div>
+                  <p class="text-sm font-bold text-ink">{{ item.title }}</p>
+                  <p class="text-xs text-ink/60">
+                    {{ item.hall?.label }} • {{ item.period || 'غير محدد' }}
+                  </p>
+                </div>
+              </div>
+              <button
+                @click="deleteArtifact(item.id)"
+                class="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100"
+              >
+                حذف
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue';
+import api from '../services/api';
+
+defineEmits(['close']);
+
+const token = ref(localStorage.getItem('riwaq_token') || '');
+const email = ref('admin@riwaq-gaza.local');
+const password = ref('');
+const loading = ref(false);
+const error = ref('');
+const message = ref('');
+
+const halls = ref([]);
+const artifacts = ref([]);
+const selectedFile = ref(null);
+const form = ref({
+  hall_id: '',
+  title: '',
+  period: '',
+  location: '',
+  description: '',
+});
+
+const imageUrl = (path) => {
+  if (!path) return '';
+  if (path.startsWith('http')) return path;
+  return `http://127.0.0.1:8000${path}`;
+};
+
+const onFileChange = (e) => {
+  selectedFile.value = e.target.files?.[0] || null;
+};
+
+const loadData = async () => {
+  try {
+    const [hallsRes, artRes] = await Promise.all([
+      api.get('/halls'),
+      api.get('/artifacts'),
+    ]);
+    halls.value = hallsRes.data;
+    artifacts.value = artRes.data;
+  } catch (err) {
+    error.value = 'تعذّر الاتصال بسيرفر Laravel. تأكدي أنه شغال على المنفذ 8000.';
+  }
+};
+
+const login = async () => {
+  error.value = '';
+  loading.value = true;
+  try {
+    const { data } = await api.post('/login', {
+      email: email.value,
+      password: password.value,
+    });
+    token.value = data.token;
+    localStorage.setItem('riwaq_token', data.token);
+    await loadData();
+  } catch (err) {
+    error.value = err.response?.data?.message || 'بيانات الدخول غير صحيحة أو السيرفر متوقف.';
+  } finally {
+    loading.value = false;
+  }
+};
+
+const logout = () => {
+  token.value = '';
+  localStorage.removeItem('riwaq_token');
+};
+
+const createArtifact = async () => {
+  error.value = '';
+  message.value = '';
+  loading.value = true;
+  try {
+    const fd = new FormData();
+    fd.append('hall_id', form.value.hall_id);
+    fd.append('title', form.value.title);
+    if (form.value.period) fd.append('period', form.value.period);
+    if (form.value.location) fd.append('location', form.value.location);
+    if (form.value.description) fd.append('description', form.value.description);
+    if (selectedFile.value) fd.append('image', selectedFile.value);
+
+    await api.post('/artifacts', fd, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+
+    message.value = 'تم حفظ المقتنى بنجاح في قاعدة البيانات!';
+    form.value = { hall_id: '', title: '', period: '', location: '', description: '' };
+    selectedFile.value = null;
+    await loadData();
+  } catch (err) {
+    error.value = err.response?.data?.message || 'حدث خطأ أثناء الحفظ.';
+  } finally {
+    loading.value = false;
+  }
+};
+
+const deleteArtifact = async (id) => {
+  try {
+    await api.delete(`/artifacts/${id}`);
+    await loadData();
+  } catch (err) {
+    error.value = 'تعذّر حذف المقتنى.';
+  }
+};
+
+onMounted(() => {
+  if (token.value) loadData();
+});
+</script>
