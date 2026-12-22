@@ -6,7 +6,7 @@
       <HeroSection />
       <HallsSection />
       <TimelineSection />
-    </main>
+        </main>
 
     <FooterSection />
 
@@ -16,6 +16,7 @@
 </template>
 
 <script setup>
+import SuggestionForm from '../components/SuggestionForm.vue';
 import Navbar from '../components/Navbar.vue';
 import HeroSection from '../components/HeroSection.vue';
 import HallsSection from '../components/HallsSection.vue';

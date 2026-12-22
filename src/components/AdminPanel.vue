@@ -5,7 +5,7 @@
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-[#E5DDD3] flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 class="text-xl md:text-2xl font-bold">لوحة إدارة أرشيف رواق</h1>
-          <p class="text-xs text-[#6B726E] mt-1">إحصائيات، مخططات، وإدارة كاملة للمعالم (إضافة، تعديل، حذف)</p>
+          <p class="text-xs text-[#6B726E] mt-1">إحصائيات، مخططات، إدارة المعالم، ومراجعة اقتراحات الزوار</p>
         </div>
         <div class="flex items-center gap-2">
           <button
@@ -59,7 +59,7 @@
       <!-- Dashboard -->
       <div v-else class="space-y-6">
         <!-- Tabs -->
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <button
             type="button"
             @click="activeTab = 'stats'"
@@ -76,6 +76,14 @@
           >
             إدارة المعالم ({{ artifacts.length }})
           </button>
+          <button
+            type="button"
+            @click="activeTab = 'suggestions'"
+            :class="activeTab === 'suggestions' ? 'bg-[#4A5D4E] text-white' : 'bg-white text-[#1F2421] border border-[#E5DDD3]'"
+            class="px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+          >
+            اقتراحات الزوار ({{ pendingSuggestionsCount }} معلّق)
+          </button>
         </div>
 
         <div v-if="statusMsg" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs">
@@ -87,7 +95,7 @@
 
         <!-- Stats & Charts Tab -->
         <div v-if="activeTab === 'stats'" class="space-y-6">
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
             <div class="bg-white rounded-2xl p-4 border border-[#E5DDD3]">
               <p class="text-xs text-[#6B726E]">إجمالي الزيارات (أسبوع)</p>
               <p class="text-2xl font-bold mt-1">{{ stats.total_visits }}</p>
@@ -104,10 +112,13 @@
               <p class="text-xs text-[#6B726E]">محطات الخط الزمني</p>
               <p class="text-2xl font-bold mt-1">{{ stats.timeline_count }}</p>
             </div>
+            <div class="bg-white rounded-2xl p-4 border border-[#E5DDD3]">
+              <p class="text-xs text-[#6B726E]">اقتراحات معلّقة</p>
+              <p class="text-2xl font-bold mt-1 text-[#8C5A3C]">{{ pendingSuggestionsCount }}</p>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Visits Bar Chart -->
             <div class="bg-white rounded-2xl p-5 border border-[#E5DDD3]">
               <h3 class="text-sm font-bold mb-4">مخطط عدد الزيارات اليومية</h3>
               <svg viewBox="0 0 420 200" class="w-full h-48">
@@ -130,7 +141,6 @@
               </svg>
             </div>
 
-            <!-- Artifacts by Hall -->
             <div class="bg-white rounded-2xl p-5 border border-[#E5DDD3]">
               <h3 class="text-sm font-bold mb-4">توزيع المعالم حسب القاعة</h3>
               <div class="space-y-3">
@@ -153,8 +163,7 @@
         </div>
 
         <!-- Artifacts CRUD Tab -->
-        <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- Form (Add / Edit) -->
+        <div v-else-if="activeTab === 'artifacts'" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="bg-white rounded-2xl p-5 border border-[#E5DDD3] h-fit">
             <h3 class="text-sm font-bold mb-3">
               {{ editingId ? 'تعديل معلم #' + editingId : 'إضافة معلم جديد' }}
@@ -168,7 +177,7 @@
                 <label class="block text-xs font-semibold mb-1">القاعة</label>
                 <select v-model="form.hall_id" class="w-full px-3 py-2 rounded-lg border border-[#D4C9BC] text-sm">
                   <option :value="null">بدون تحديد</option>
-                  <option v-for="h in halls" :key="h.id" :value="h.id">{{ h.name || h.title }}</option>
+                  <option v-for="h in halls" :key="h.id" :value="h.id">{{ h.label || h.name || h.title }}</option>
                 </select>
               </div>
               <div>
@@ -190,10 +199,18 @@
             </form>
           </div>
 
-          <!-- List -->
           <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-[#E5DDD3] space-y-3">
-            <h3 class="text-sm font-bold">قائمة المعالم</h3>
-            <div v-for="item in artifacts" :key="item.id" class="p-3.5 rounded-xl border border-[#EDE6DD] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold">قائمة المعالم</h3>
+              <input
+                v-model="searchQuery"
+                type="text"
+                placeholder="ابحثي عن معلم أو فترة..."
+                class="px-3 py-1.5 rounded-lg border border-[#D4C9BC] text-xs w-full sm:w-60"
+              />
+            </div>
+
+            <div v-for="item in filteredArtifacts" :key="item.id" class="p-3.5 rounded-xl border border-[#EDE6DD] flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p class="font-bold text-sm">{{ item.title }}</p>
                 <p class="text-xs text-[#6B726E]">{{ item.period || 'غير محدد' }}</p>
@@ -207,8 +224,50 @@
                 </button>
               </div>
             </div>
-            <p v-if="!artifacts.length" class="text-xs text-[#6B726E]">لا توجد معالم مسجلة حالياً.</p>
+            <p v-if="!filteredArtifacts.length" class="text-xs text-[#6B726E]">لا توجد معالم مطابقة.</p>
           </div>
+        </div>
+
+        <!-- Suggestions Tab -->
+        <div v-else class="bg-white rounded-2xl p-5 border border-[#E5DDD3] space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">اقتراحات وملاحظات الزوار</h3>
+            <button type="button" @click="loadSuggestions" class="px-3 py-1.5 rounded-lg border border-[#D4C9BC] text-xs cursor-pointer">
+              تحديث
+            </button>
+          </div>
+
+          <div v-for="s in suggestions" :key="s.id" class="p-4 rounded-xl border border-[#EDE6DD] space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#4A5D4E]/10 text-[#4A5D4E]">
+                  {{ s.type === 'artifact' ? 'اقتراح معلم' : 'ملاحظة' }}
+                </span>
+                <h4 class="font-bold text-sm">{{ s.title }}</h4>
+              </div>
+              <span class="text-xs font-semibold text-[#8C5A3C]">{{ statusLabel(s.status) }}</span>
+            </div>
+
+            <p class="text-xs text-[#4A554E] leading-relaxed">{{ s.description }}</p>
+            <p class="text-[11px] text-[#6B726E]">المرسل: {{ s.name }} {{ s.email ? `(${s.email})` : '' }}</p>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" @click="updateSuggestionStatus(s.id, 'reviewed')" class="px-2.5 py-1 rounded-lg text-xs bg-[#EFE9E2] cursor-pointer">
+                تمت المراجعة
+              </button>
+              <button type="button" @click="updateSuggestionStatus(s.id, 'approved')" class="px-2.5 py-1 rounded-lg text-xs bg-emerald-50 text-emerald-700 cursor-pointer">
+                مقبول
+              </button>
+              <button type="button" @click="updateSuggestionStatus(s.id, 'rejected')" class="px-2.5 py-1 rounded-lg text-xs bg-amber-50 text-amber-800 cursor-pointer">
+                مرفوض
+              </button>
+              <button type="button" @click="deleteSuggestion(s.id)" class="px-2.5 py-1 rounded-lg text-xs bg-red-50 text-red-700 cursor-pointer">
+                حذف
+              </button>
+            </div>
+          </div>
+
+          <p v-if="!suggestions.length" class="text-xs text-[#6B726E]">لا توجد اقتراحات من الزوار حتى الآن.</p>
         </div>
       </div>
     </div>
@@ -228,6 +287,7 @@ const loading = ref(false);
 const errorMsg = ref('');
 const statusMsg = ref('');
 const activeTab = ref('stats');
+const searchQuery = ref('');
 
 const stats = ref({
   halls_count: 0,
@@ -238,6 +298,7 @@ const stats = ref({
 });
 const halls = ref([]);
 const artifacts = ref([]);
+const suggestions = ref([]);
 const editingId = ref(null);
 const form = ref({ title: '', hall_id: null, period: '', description: '' });
 
@@ -246,10 +307,23 @@ const maxVisits = computed(() => {
   return Math.max(1, ...vals);
 });
 
+const pendingSuggestionsCount = computed(() =>
+  suggestions.value.filter((s) => s.status === 'pending').length
+);
+
+const filteredArtifacts = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase();
+  if (!q) return artifacts.value;
+  return artifacts.value.filter((a) =>
+    (a.title || '').toLowerCase().includes(q) ||
+    (a.period || '').toLowerCase().includes(q)
+  );
+});
+
 const artifactsByHall = computed(() => {
   const map = new Map();
   for (const h of halls.value) {
-    map.set(h.id, { name: h.name || h.title || `قاعة ${h.id}`, count: 0 });
+    map.set(h.id, { name: h.label || h.name || h.title || `قاعة ${h.id}`, count: 0 });
   }
   for (const a of artifacts.value) {
     const key = a.hall_id || 'other';
@@ -261,11 +335,27 @@ const artifactsByHall = computed(() => {
   return Array.from(map.values());
 });
 
+const statusLabel = (st) => ({
+  pending: 'بانتظار المراجعة',
+  reviewed: 'تمت المراجعة',
+  approved: 'مقبول',
+  rejected: 'مرفوض',
+}[st] || st);
+
 const setAuthHeader = () => {
   if (token.value) {
     api.defaults.headers.common.Authorization = `Bearer ${token.value}`;
   } else {
     delete api.defaults.headers.common.Authorization;
+  }
+};
+
+const loadSuggestions = async () => {
+  try {
+    const res = await api.get('/suggestions');
+    suggestions.value = Array.isArray(res.data) ? res.data : (res.data.data || []);
+  } catch {
+    suggestions.value = [];
   }
 };
 
@@ -280,6 +370,7 @@ const loadAll = async () => {
     stats.value = statsRes.data;
     halls.value = Array.isArray(hallsRes.data) ? hallsRes.data : (hallsRes.data.data || []);
     artifacts.value = Array.isArray(artifactsRes.data) ? artifactsRes.data : (artifactsRes.data.data || []);
+    await loadSuggestions();
   } catch (e) {
     errorMsg.value = e?.response?.data?.message || 'تعذر تحميل بيانات اللوحة.';
   }
@@ -350,6 +441,26 @@ const deleteArtifact = async (id) => {
     await loadAll();
   } catch (e) {
     errorMsg.value = e?.response?.data?.message || 'تعذر حذف المعلم.';
+  }
+};
+
+const updateSuggestionStatus = async (id, status) => {
+  try {
+    await api.patch(`/suggestions/${id}`, { status });
+    statusMsg.value = 'تم تحديث حالة الاقتراح.';
+    await loadSuggestions();
+  } catch (e) {
+    errorMsg.value = e?.response?.data?.message || 'تعذر تحديث حالة الاقتراح.';
+  }
+};
+
+const deleteSuggestion = async (id) => {
+  try {
+    await api.delete(`/suggestions/${id}`);
+    statusMsg.value = 'تم حذف الاقتراح.';
+    await loadSuggestions();
+  } catch (e) {
+    errorMsg.value = e?.response?.data?.message || 'تعذر حذف الاقتراح.';
   }
 };
 

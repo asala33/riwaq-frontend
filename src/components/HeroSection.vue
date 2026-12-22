@@ -27,7 +27,8 @@
             class="px-6 py-3 rounded-xl bg-white text-ink border border-olive/25 font-bold text-sm sm:text-base hover:border-terracotta hover:text-terracotta transition-colors"
           >
             الخط الزمني للمدينة
-          </a>
+            </a>
+            <router-link to="/suggest" class="inline-flex items-center justify-center px-6 py-3 rounded-xl border border-[#4A5D4E] text-[#4A5D4E] text-sm font-semibold hover:bg-[#4A5D4E] hover:text-[#F4EFEA] transition-colors">اقترح معلماً أو أرسل ملاحظة</router-link>
         </div>
       </div>
 
