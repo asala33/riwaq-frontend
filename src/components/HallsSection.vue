@@ -1,74 +1,166 @@
 <template>
-  <section id="halls" class="py-14 sm:py-20 bg-sand">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
-      <!-- العنوان وأزرار تصفية القاعات -->
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div class="space-y-1.5">
-          <span class="text-xs sm:text-sm font-bold text-terracotta">جولة في الأقسام</span>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-ink">قاعات العرض التراثية</h2>
-          <p class="text-sm sm:text-base text-ink/75">
-            اختاري قاعة لعرض مقتنياتها، أو اضغطي على أي بطاقة لقراءة حكايتها وتفاصيلها.
-          </p>
-        </div>
+  <section id="halls" class="py-12 px-4 max-w-6xl mx-auto" dir="rtl">
+    <div class="space-y-2 mb-6">
+      <p class="text-xs font-bold text-terracotta">جولة في الأقسام</p>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-ink">قاعات العرض التراثية</h2>
+      <p class="text-sm text-ink/75">
+        اختر قاعة لعرض مقتنياتها، أو اضغطي على أي بطاقة لقراءة حكايتها وتفاصيلها.
+      </p>
+    </div>
 
-        <div class="flex items-center gap-3 py-3 w-full" aria-hidden="true">
-  <span class="h-[1.5px] flex-1 bg-gradient-to-l from-olive/60 to-olive/15"></span>
-  <span class="inline-flex items-center gap-1.5 text-olive">
-    <span class="w-1.5 h-1.5 rotate-45 bg-terracotta/80"></span>
-    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-      <path d="M4 20V11a8 8 0 0 1 16 0v9" />
-      <path d="M12 4v4" />
-      <path d="M9 20v-5a3 3 0 0 1 6 0v5" />
-    </svg>
-    <span class="w-1.5 h-1.5 rotate-45 bg-terracotta/80"></span>
-  </span>
-  <span class="h-[1.5px] flex-1 bg-gradient-to-r from-olive/60 to-olive/15"></span>
-</div>
-      </div>
+    <!-- فاصل القوس الزخرفي -->
+    <div class="flex items-center gap-3 my-6" aria-hidden="true">
+      <span class="h-px flex-1 bg-olive/25"></span>
+      <span class="text-xs text-terracotta">◆</span>
+      <span class="px-3 py-1 rounded-full border border-olive/30 text-olive text-xs font-bold">
+        ⋂
+      </span>
+      <span class="text-xs text-terracotta">◆</span>
+      <span class="h-px flex-1 bg-olive/25"></span>
+    </div>
 
-      <!-- حالة التحميل -->
-      <div v-if="store.isLoading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div
-          v-for="n in 3"
-          :key="n"
-          class="h-72 rounded-2xl bg-white/70 border border-olive/10 animate-pulse"
-        />
-      </div>
-
-      <!-- شبكة البطاقات -->
-      <div
-        v-else-if="store.filteredArtifacts.length > 0"
-        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+    <!-- نظام التنقل بالنقاط مع اسم القاعة فوق كل نقطة -->
+    <div
+      v-if="halls.length"
+      class="flex flex-wrap items-end justify-center gap-6 mb-8"
+      role="tablist"
+      aria-label="التنقل بين القاعات"
+    >
+      <button
+        v-for="(hall, idx) in halls"
+        :key="hallKey(hall, idx)"
+        type="button"
+        role="tab"
+        :aria-selected="activeKey === hallKey(hall, idx)"
+        :title="hallName(hall)"
+        class="group flex flex-col items-center gap-2 focus:outline-none"
+        @click="selectHall(hall, idx)"
       >
-        <ArtifactCard
-          v-for="item in store.filteredArtifacts"
-          :key="item.id"
-          :artifact="item"
-        />
-      </div>
-
-      <!-- حالة عدم وجود نتائج -->
-      <div
-        v-else
-        class="bg-white rounded-2xl border border-olive/15 p-10 text-center space-y-3"
-      >
-        <p class="text-lg font-bold text-ink">لا توجد قطع مطابقة لبحثكِ أو القاعة المحددة</p>
-        <p class="text-sm text-ink/70">جرّبي مسح كلمة البحث أو العودة إلى عرض جميع القاعات.</p>
-        <button
-          type="button"
-          @click="store.setActiveHall('all'); store.setSearchQuery('')"
-          class="mt-2 px-5 py-2 rounded-xl bg-terracotta text-white text-sm font-bold hover:bg-terracotta/90 transition-colors"
+        <span
+          class="text-xs font-bold transition-colors"
+          :class="
+            activeKey === hallKey(hall, idx)
+              ? 'text-terracotta'
+              : 'text-ink/65 group-hover:text-ink'
+          "
         >
-          عرض جميع القطع
-        </button>
-      </div>
+          {{ hallName(hall) }}
+        </span>
+
+        <span
+          class="w-3.5 h-3.5 rounded-full border-2 transition-all"
+          :class="
+            activeKey === hallKey(hall, idx)
+              ? 'bg-terracotta border-terracotta scale-125 ring-4 ring-terracotta/20'
+              : 'bg-white border-olive/50 group-hover:border-terracotta'
+          "
+        ></span>
+      </button>
+    </div>
+
+    <!-- عرض مقتنيات القاعة المحددة -->
+    <div v-if="filteredArtifacts.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <article
+        v-for="(item, i) in filteredArtifacts"
+        :key="item.id ?? item.slug ?? item.title ?? i"
+        class="rounded-2xl border border-olive/15 bg-white overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer flex flex-col"
+        @click="$emit('select-artifact', item)"
+      >
+        <img
+          v-if="item.image"
+          :src="item.image"
+          :alt="item.title"
+          class="w-full h-48 object-cover"
+        />
+        <div class="p-4 space-y-2 flex-1 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between text-xs text-terracotta font-bold mb-1">
+              <span>{{ item.category || currentHallName }}</span>
+              <span v-if="item.year">{{ item.year }}</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-ink">{{ item.title }}</h3>
+            <p class="text-xs text-ink/65 mt-0.5" v-if="item.location || item.period">
+              {{ [item.location, item.period].filter(Boolean).join(' — ') }}
+            </p>
+            <p class="text-sm text-ink/80 mt-2 line-clamp-3">
+              {{ item.description }}
+            </p>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div v-else class="rounded-2xl border border-olive/20 bg-sand/50 p-8 text-center text-sm text-ink/75">
+      لا توجد معالم مسجّلة في «{{ currentHallName || 'هذه القاعة' }}» حالياً.
     </div>
   </section>
 </template>
 
 <script setup>
+import { computed, ref, watch } from 'vue';
 import { useMuseumStore } from '../stores/museumStore';
-import ArtifactCard from './ArtifactCard.vue';
+
+defineEmits(['select-artifact']);
 
 const store = useMuseumStore();
+const activeKey = ref(null);
+const activeHallObj = ref(null);
+
+function hallName(hall) {
+  return hall?.name || hall?.title || 'قاعة';
+}
+
+function hallKey(hall, idx) {
+  return hall?.id ?? hall?.slug ?? hall?.name ?? idx;
+}
+
+const halls = computed(() => {
+  return store.halls || store.dummyHalls || store.state?.halls || [];
+});
+
+const artifacts = computed(() => {
+  return (
+    store.artifacts ||
+    store.filteredArtifacts ||
+    store.dummyArtifacts ||
+    store.state?.artifacts ||
+    []
+  );
+});
+
+watch(
+  halls,
+  (list) => {
+    if (list.length && activeKey.value === null) {
+      activeHallObj.value = list[0];
+      activeKey.value = hallKey(list[0], 0);
+    }
+  },
+  { immediate: true }
+);
+
+const currentHallName = computed(() => hallName(activeHallObj.value));
+
+const filteredArtifacts = computed(() => {
+  const hall = activeHallObj.value;
+  if (!hall) return artifacts.value;
+
+  const hallId = hall.id;
+  const hallSlug = hall.slug;
+  const name = hallName(hall);
+
+  return artifacts.value.filter((item) => {
+    const val = item.hallId ?? item.hall_id ?? item.hall ?? item.hallSlug ?? item.category;
+    if (val === undefined || val === null) return false;
+    return val === hallId || val === hallSlug || val === name;
+  });
+});
+
+function selectHall(hall, idx) {
+  activeHallObj.value = hall;
+  activeKey.value = hallKey(hall, idx);
+  if (typeof store.setActiveHall === 'function' && hall?.id !== undefined) {
+    store.setActiveHall(hall.id);
+  }
+}
 </script>
