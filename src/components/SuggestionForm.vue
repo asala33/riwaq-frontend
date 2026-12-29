@@ -189,11 +189,13 @@ async function submitForm() {
   successMsg.value = '';
   errorMsg.value = '';
   try {
+    const sender = form.value.senderName || "زائر";
     const payload =
-      form.value.type === 'artifact'
-        ? { ...form.value }
+      form.value.type === "artifact"
+        ? { ...form.value, name: sender }
         : {
-            type: 'note',
+            type: "note",
+            name: sender,
             title: form.value.title,
             description: form.value.description,
             senderName: form.value.senderName,
@@ -213,7 +215,10 @@ async function submitForm() {
     if (e?.code === 'ECONNABORTED') {
       errorMsg.value = 'انتهت مهلة الاتصال بالخادم، قد يكون الخادم قيد التشغيل؛ حاول مرة أخرى.';
     } else {
-      errorMsg.value = e?.response?.data?.message || 'تعذر إرسال المشاركة، تحقق من الاتصال وحاول مرة أخرى.';
+      const rawMsg = e?.response?.data?.message || "";
+      errorMsg.value = /name field is required/i.test(rawMsg)
+        ? "يرجى إدخال اسم المُرسل قبل الإرسال."
+        : rawMsg || "تعذر إرسال المشاركة، تحقق من الاتصال وحاول مرة أخرى.";
     }
   } finally {
     submitting.value = false;
