@@ -437,18 +437,24 @@ const startEdit = (item) => {
 const saveArtifact = async () => {
   errorMsg.value = '';
   statusMsg.value = '';
+  const payload = {
+    title: (form.value.title || '').trim(),
+    hall_id: form.value.hall_id ? Number(form.value.hall_id) : null,
+    period: (form.value.period || '').trim(),
+    description: (form.value.description || '').trim(),
+  };
   try {
     if (editingId.value) {
-      await api.put(`/artifacts/${editingId.value}`, form.value);
+      await api.put(`/artifacts/${editingId.value}`, payload);
       statusMsg.value = 'تم تحديث المعلم بنجاح.';
     } else {
-      await api.post('/artifacts', form.value);
-      statusMsg.value = 'تمت إضافة المعلم بنجاح.';
+      await api.post('/artifacts', payload);
+      statusMsg.value = 'تم إضافة المعلم بنجاح.';
     }
     resetForm();
     await loadAll();
   } catch (e) {
-    errorMsg.value = e?.response?.data?.message || 'تعذر حفظ المعلم.';
+    errorMsg.value = e?.response?.data?.message || 'تعذّر حفظ المعلم.';
   }
 };
 
