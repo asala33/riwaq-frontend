@@ -379,18 +379,32 @@ const loadAll = async () => {
 const login = async () => {
   loading.value = true;
   errorMsg.value = '';
+  statusMsg.value = '';
   try {
     const res = await api.post('/login', { email: email.value, password: password.value });
-    token.value = res.data.token || res.data.access_token || '';
+    const receivedToken = res.data?.token || res.data?.access_token || '';
+    if (!receivedToken) {
+      errorMsg.value = 'تم الرد من الخادم لكن لم يتم استلام رمز الدخول.';
+      return;
+    }
+    token.value = receivedToken;
     localStorage.setItem('riwaq_token', token.value);
     setAuthHeader();
     try {
-        await loadAll();
-      } catch (loadErr) {
-        errorMsg.value = loadErr?.response?.data?.message || "تم تسجيل الدخول لكن تعذر تحميل البيانات.";
-      }
-    } catch (e) {
-      errorMsg.value = e?.response?.data?.message || "فشل تسجيل الدخول.";
+      await loadAll();
+      statusMsg.value = 'تم تسجيل الدخول وتحديث البيانات.';
+    } catch (loadErr) {
+      errorMsg.value = loadErr?.response?.data?.message || 'تم تسجيل الدخول لكن تعذّر تحميل البيانات.';
+    }
+  } catch (e) {
+    const status = e?.response?.status;
+    if (!e?.response) {
+      errorMsg.value = 'تعذّر الاتصال بالخادم، تأكدي من تشغيل API وإعادة المحاولة.';
+    } else if (status === 401 || status === 422) {
+      errorMsg.value = e?.response?.data?.message || 'بيانات الدخول غير صحيحة.';
+    } else {
+      errorMsg.value = e?.response?.data?.message || 'حدث خطأ في الخادم أثناء تسجيل الدخول.';
+    }
   } finally {
     loading.value = false;
   }
@@ -398,6 +412,8 @@ const login = async () => {
 
 const logout = () => {
   token.value = '';
+  errorMsg.value = '';
+  statusMsg.value = '';
   localStorage.removeItem('riwaq_token');
   setAuthHeader();
 };
