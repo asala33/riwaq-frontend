@@ -282,7 +282,7 @@ defineEmits(['close']);
 
 const token = ref(localStorage.getItem('riwaq_token') || '');
 const email = ref('admin@riwaq-gaza.local');
-const password = ref('RiwaqAdmin@2026');
+const password = ref('Admin12345');
 const loading = ref(false);
 const errorMsg = ref('');
 const statusMsg = ref('');
@@ -384,9 +384,13 @@ const login = async () => {
     token.value = res.data.token || res.data.access_token || '';
     localStorage.setItem('riwaq_token', token.value);
     setAuthHeader();
-    await loadAll();
-  } catch (e) {
-    errorMsg.value = e?.response?.data?.message || 'فشل تسجيل الدخول.';
+    try {
+        await loadAll();
+      } catch (loadErr) {
+        errorMsg.value = loadErr?.response?.data?.message || "تم تسجيل الدخول لكن تعذر تحميل البيانات.";
+      }
+    } catch (e) {
+      errorMsg.value = e?.response?.data?.message || "فشل تسجيل الدخول.";
   } finally {
     loading.value = false;
   }
