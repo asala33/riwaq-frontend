@@ -11,22 +11,19 @@
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            v-for="hall in store.halls"
-            :key="hall.id"
-            type="button"
-            @click="store.setActiveHall(hall.id)"
-            :class="[
-              'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all',
-              store.activeHall === hall.id
-                ? 'bg-olive text-white shadow-sm'
-                : 'bg-white text-ink border border-olive/20 hover:border-olive',
-            ]"
-          >
-            {{ hall.label }}
-          </button>
-        </div>
+        <div class="flex items-center gap-3 py-3 w-full" aria-hidden="true">
+  <span class="h-[1.5px] flex-1 bg-gradient-to-l from-olive/60 to-olive/15"></span>
+  <span class="inline-flex items-center gap-1.5 text-olive">
+    <span class="w-1.5 h-1.5 rotate-45 bg-terracotta/80"></span>
+    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M4 20V11a8 8 0 0 1 16 0v9" />
+      <path d="M12 4v4" />
+      <path d="M9 20v-5a3 3 0 0 1 6 0v5" />
+    </svg>
+    <span class="w-1.5 h-1.5 rotate-45 bg-terracotta/80"></span>
+  </span>
+  <span class="h-[1.5px] flex-1 bg-gradient-to-r from-olive/60 to-olive/15"></span>
+</div>
       </div>
 
       <!-- حالة التحميل -->

@@ -66,9 +66,7 @@
 
           <!-- رسمة مميزة في أسفل بطاقة العصر -->
           <div class="relative z-10 mt-5 pt-3 border-t border-olive/15 flex items-center justify-between">
-            <span class="text-[11px] font-bold text-ink/65">
-              ملامح الحقبة
-            </span>
+            <button type="button" class="text-[11px] font-bold text-ink/80 underline hover:text-olive cursor-pointer" @click.stop="selectedEra = item">ملامح الحقبة</button>
 
             <div class="w-16 h-9 text-olive/80" :class="iconColorClass(index)">
               <!-- 1: ميناء وتلال قديمة -->
@@ -115,9 +113,13 @@
       </div>
     </div>
   </section>
+  <EraReportModal :era="selectedEra" @close="selectedEra = null" />
 </template>
 
 <script setup>
+import { ref } from "vue";
+import EraReportModal from "./EraReportModal.vue";
+const selectedEra = ref(null);
 import { useMuseumStore } from '../stores/museumStore';
 
 const store = useMuseumStore();

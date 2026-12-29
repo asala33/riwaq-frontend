@@ -11,6 +11,7 @@ import { useMuseumStore } from './stores/museumStore';
 const store = useMuseumStore();
 
 onMounted(() => {
+  window.scrollTo(0, 0);
   store.loadMuseumData();
 });
 </script>

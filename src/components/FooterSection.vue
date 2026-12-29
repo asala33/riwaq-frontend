@@ -23,7 +23,7 @@
               <a href="#hero" class="hover:text-white transition-colors">المقدمة والترحيب</a>
             </li>
             <li>
-              <a href="#halls" class="hover:text-white transition-colors">قاعات غزة الأربعة</a>
+              <a href="#halls" class="hover:text-white transition-colors">تصفح القاعات</a>
             </li>
             <li>
               <a href="#timeline" class="hover:text-white transition-colors">الخط الزمني المرقّم</a>
@@ -44,7 +44,6 @@
       <!-- السطر السفلي -->
       <div class="mt-10 pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-sand/70">
         <p>© {{ new Date().getFullYear() }} متحف رواق — توثيق تراث وعمارة غزة.</p>
-        <p>تصميم وتطوير بواجهة عربية (RTL)</p>
       </div>
     </div>
   </footer>

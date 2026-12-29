@@ -1,3 +1,11 @@
+
+if (window.location.hash) {
+  history.replaceState(null, "", window.location.pathname + window.location.search);
+}
+window.scrollTo(0, 0);
+window.addEventListener("load", () => {
+  setTimeout(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }), 0);
+});
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import router from './router';
