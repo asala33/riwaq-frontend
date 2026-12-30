@@ -412,6 +412,7 @@ const login = async () => {
 
 const logout = () => {
   token.value = '';
+  editingId.value = null;
   errorMsg.value = '';
   statusMsg.value = '';
   localStorage.removeItem('riwaq_token');
@@ -427,7 +428,7 @@ const startEdit = (item) => {
   editingId.value = item.id;
   form.value = {
     title: item.title || '',
-    hall_id: item.hall_id || null,
+    hall_id: item.hall_id ?? item.hall?.id ?? null,
     period: item.period || '',
     description: item.description || '',
   };
