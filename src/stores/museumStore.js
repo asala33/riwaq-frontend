@@ -36,6 +36,14 @@ export const useMuseumStore = defineStore('museum', {
       this.isLoading = true;
       try {
         const data = await museumService.fetchMuseumData();
+      try {
+        const todayKey = 'riwaq_visit_' + new Date().toISOString().slice(0, 10);
+        if (!sessionStorage.getItem(todayKey)) {
+          sessionStorage.setItem(todayKey, '1');
+          const base = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api';
+          fetch(base.replace(/\/$/, '') + '/visits', { method: 'POST', keepalive: true }).catch(() => {});
+        }
+      } catch (_) {}
         this.halls = data.halls;
         this.artifacts = data.artifacts;
         this.timeline = data.timeline;

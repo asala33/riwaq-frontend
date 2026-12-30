@@ -99,6 +99,7 @@
             <div class="bg-white rounded-2xl p-4 border border-[#E5DDD3]">
               <p class="text-xs text-[#6B726E]">إجمالي الزيارات (أسبوع)</p>
               <p class="text-2xl font-bold mt-1">{{ stats.total_visits }}</p>
+              <p class="text-[11px] text-[#6B726E] mt-1">يتحدّث مع الزيارات</p>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-[#E5DDD3]">
               <p class="text-xs text-[#6B726E]">عدد المعالم</p>
