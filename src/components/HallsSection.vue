@@ -1,5 +1,6 @@
 <template>
   <section id="halls" class="py-12 px-4 max-w-6xl mx-auto" dir="rtl">
+    <div id="artifacts"></div>
     <div class="space-y-2 mb-6">
       <p class="text-xs font-bold text-terracotta">جولة في الأقسام</p>
       <h2 class="text-2xl sm:text-3xl font-extrabold text-ink">قاعات العرض التراثية</h2>

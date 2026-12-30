@@ -57,9 +57,8 @@
       <!-- روابط التنقل (سطح المكتب) -->
       <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-[#2C2C2C]">
         <a href="#halls" class="hover:text-[#8C4A32] transition-colors">القاعات</a>
-        <a href="#artifacts" class="hover:text-[#8C4A32] transition-colors">المقتنيات</a>
-        <a href="#timeline" class="hover:text-[#8C4A32] transition-colors">الخط الزمني</a>
-        <a href="#footer" class="hover:text-[#8C4A32] transition-colors">عن المتحف</a>
+<a href="#timeline" class="hover:text-[#8C4A32] transition-colors">الخط الزمني</a>
+        <a href="#about" @click.prevent="aboutOpen = true; isMenuOpen = false; mobileMenuOpen = false; menuOpen = false" class="hover:text-[#8C4A32] transition-colors">عن المتحف</a>
       </nav>
 
       <!-- الإجراءات وزر القائمة للموبايل -->
@@ -101,14 +100,7 @@
       >
         القاعات
       </a>
-      <a
-        href="#artifacts"
-        @click="mobileMenuOpen = false"
-        class="block py-1.5 hover:text-[#8C4A32] transition-colors"
-      >
-        المقتنيات
-      </a>
-      <a
+<a
         href="#timeline"
         @click="mobileMenuOpen = false"
         class="block py-1.5 hover:text-[#8C4A32] transition-colors"
@@ -116,7 +108,7 @@
         الخط الزمني
       </a>
       <a
-        href="#footer"
+        href="#about" @click.prevent="aboutOpen = true; isMenuOpen = false; mobileMenuOpen = false; menuOpen = false"
         @click="mobileMenuOpen = false"
         class="block py-1.5 hover:text-[#8C4A32] transition-colors"
       >
@@ -131,9 +123,12 @@
       </button>
     </div>
   </header>
+  <AboutModal :open="aboutOpen" @close="aboutOpen = false" />
 </template>
 
 <script setup>
+import AboutModal from "./AboutModal.vue";
+const aboutOpen = ref(false);
 import { ref } from 'vue';
 
 

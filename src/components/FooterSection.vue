@@ -1,5 +1,5 @@
 <template>
-  <footer class="bg-ink text-sand border-t-4 border-terracotta mt-16">
+  <footer id="footer" class="bg-ink text-sand border-t-4 border-terracotta mt-16">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
       <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         <!-- الهوية والرسالة -->
